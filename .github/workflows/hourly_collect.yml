@@ -1,0 +1,39 @@
+name: Hourly WoW AH Snapshot
+
+on:
+  schedule:
+    - cron: "15 * 16-23 12 *"   # Runs every hour at :15 UTC, Dec 16–23 only (7 days)
+  workflow_dispatch:            # Gives you a manual "Run workflow" button on GitHub
+
+permissions:
+  contents: write               # Allows GitHub to save the new .csv.gz file into your repo
+
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.run_started_at, '2026-12-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repo files
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      - name: Run hourly snapshot script
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: python collect_snapshot_gz.py
+
+      - name: Save new .csv.gz file to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "Add hourly AH snapshot"
+          git push
