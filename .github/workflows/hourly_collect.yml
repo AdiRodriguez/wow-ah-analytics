@@ -2,7 +2,7 @@ name: Hourly WoW AH Snapshot
 
 on:
   schedule:
-    - cron: "15 * 16-23 12 *"   # Runs every hour at :15 UTC, Dec 16–23 only (7 days)
+    - cron: "37 * 16-23 12 *"   # Runs every hour at :37 UTC, Dec 16–23 only (7 days)
   workflow_dispatch:            # Gives you a manual "Run workflow" button on GitHub
 
 permissions:
